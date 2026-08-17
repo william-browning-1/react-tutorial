@@ -1,0 +1,216 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+ * LEARN: Tailwind v4 has no tailwind.config.js. Everything you would have put
+ * in that file lives here as CSS. Two directives do the heavy lifting:
+ *
+ *   @custom-variant — defines what a variant like `dark:` actually means
+ *   @theme inline   — turns CSS variables into Tailwind utility classes
+ *
+ * By default `dark:` in v4 follows the OS setting (prefers-color-scheme), which
+ * a manual toggle button cannot override. This line re-points it at a `.dark`
+ * class on <html> instead, which ThemeProvider toggles.
+ * ------------------------------------------------------------------------- */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+ * The palette. Every color is declared twice — once per theme — and never
+ * referenced directly by components. Components use the semantic utility
+ * (`bg-surface`, `text-muted`) so a theme swap is a variable swap, not a
+ * find-and-replace across 40 files.
+ * ------------------------------------------------------------------------- */
+:root {
+  --bg:            #f8fafc;
+  --surface:       #ffffff;
+  --surface-2:     #f1f5f9;
+  --border:        #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text:          #0f172a;
+  --text-muted:    #64748b;
+
+  --accent:        #4f46e5;
+  --accent-hover:  #4338ca;
+  --accent-soft:   #eef2ff;
+  --on-accent:     #ffffff;
+
+  --learn:         #059669;
+  --learn-soft:    #ecfdf5;
+  --exercise:      #b45309;
+  --exercise-soft: #fffbeb;
+  --pitfall:       #e11d48;
+  --pitfall-soft:  #fff1f2;
+
+  --code-bg:       #f8fafc;
+  --code-border:   #e2e8f0;
+}
+
+.dark {
+  --bg:            #0b1120;
+  --surface:       #111c33;
+  --surface-2:     #16233d;
+  --border:        #1e293b;
+  --border-strong: #334155;
+  --text:          #e2e8f0;
+  --text-muted:    #94a3b8;
+
+  --accent:        #818cf8;
+  --accent-hover:  #a5b4fc;
+  --accent-soft:   #1e1b4b;
+  --on-accent:     #0b1120;
+
+  --learn:         #34d399;
+  --learn-soft:    #064e3b;
+  --exercise:      #fbbf24;
+  --exercise-soft: #422006;
+  --pitfall:       #fb7185;
+  --pitfall-soft:  #4c0519;
+
+  --code-bg:       #0b1120;
+  --code-border:   #1e293b;
+}
+
+/* ---------------------------------------------------------------------------
+ * `@theme inline` is what makes `bg-surface` a real class. `inline` matters:
+ * it copies the var() reference into the utility rather than resolving it at
+ * build time, so the utility re-resolves when .dark changes the variable.
+ * A plain `@theme` block would freeze today's light value forever.
+ * ------------------------------------------------------------------------- */
+@theme inline {
+  --color-bg:            var(--bg);
+  --color-surface:       var(--surface);
+  --color-surface-2:     var(--surface-2);
+  --color-border:        var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text:          var(--text);
+  --color-muted:         var(--text-muted);
+
+  --color-accent:        var(--accent);
+  --color-accent-hover:  var(--accent-hover);
+  --color-accent-soft:   var(--accent-soft);
+  --color-on-accent:     var(--on-accent);
+
+  --color-learn:         var(--learn);
+  --color-learn-soft:    var(--learn-soft);
+  --color-exercise:      var(--exercise);
+  --color-exercise-soft: var(--exercise-soft);
+  --color-pitfall:       var(--pitfall);
+  --color-pitfall-soft:  var(--pitfall-soft);
+
+  --color-code-bg:       var(--code-bg);
+  --color-code-border:   var(--code-border);
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Motion tokens. Modules 2 and 4 reuse these for re-render flashes and
+     render-counter pulses, so they live here rather than in a component. */
+  --ease-out:   cubic-bezier(0, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --animate-flash:    flash 700ms var(--ease-out);
+  --animate-pulse-dot: pulseDot 2s ease-in-out infinite;
+  /* Module 2+ re-render visualisation. The ring is drawn by an overlay
+     element that is remounted on every render, which is what restarts the
+     animation — see RenderHighlight.tsx. */
+  --animate-render-ring: renderRing 650ms var(--ease-out);
+  --animate-render-badge: renderBadge 650ms var(--ease-spring);
+}
+
+@keyframes flash {
+  0%   { background-color: var(--accent-soft); }
+  100% { background-color: transparent; }
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1;   transform: scale(1); }
+  50%      { opacity: 0.4; transform: scale(0.85); }
+}
+
+@keyframes renderRing {
+  0%   { box-shadow: 0 0 0 2px var(--accent), 0 0 12px 0 var(--accent); opacity: 1; }
+  100% { box-shadow: 0 0 0 2px transparent, 0 0 12px 0 transparent; opacity: 0; }
+}
+
+@keyframes renderBadge {
+  0%   { transform: scale(1.35); background-color: var(--accent); color: var(--on-accent); }
+  100% { transform: scale(1);    background-color: var(--accent-soft); color: var(--accent); }
+}
+
+/* --------------------------------------------------------------------------
+ * Base
+ * ------------------------------------------------------------------------ */
+html {
+  color-scheme: light;
+}
+
+.dark html,
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Respect users who have asked their OS to reduce motion. The teaching
+   animations are decorative — never let them be the only signal. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * Syntax highlighting tokens, emitted by src/utils/highlight.ts.
+ * Defined per theme — a single dark-only set is unreadable on a light page.
+ * ------------------------------------------------------------------------ */
+:root {
+  --tok-com:   #64748b;
+  --tok-str:   #047857;
+  --tok-tag:   #e11d48;
+  --tok-deco:  #7c3aed;
+  --tok-bool:  #c026d3;
+  --tok-key:   #7c3aed;
+  --tok-attr:  #b45309;
+  --tok-fn:    #2563eb;
+  --tok-type:  #0e7490;
+  --tok-num:   #c026d3;
+  --tok-op:    #475569;
+  --tok-punct: #94a3b8;
+}
+
+.dark {
+  --tok-com:   #64748b;
+  --tok-str:   #6ee7b7;
+  --tok-tag:   #fb7185;
+  --tok-deco:  #c4b5fd;
+  --tok-bool:  #f0abfc;
+  --tok-key:   #c4b5fd;
+  --tok-attr:  #fbbf24;
+  --tok-fn:    #93c5fd;
+  --tok-type:  #67e8f9;
+  --tok-num:   #f0abfc;
+  --tok-op:    #cbd5e1;
+  --tok-punct: #64748b;
+}
+
+.tok-com   { color: var(--tok-com); font-style: italic; }
+.tok-str   { color: var(--tok-str); }
+.tok-tag   { color: var(--tok-tag); }
+.tok-deco  { color: var(--tok-deco); }
+.tok-bool  { color: var(--tok-bool); }
+.tok-key   { color: var(--tok-key); }
+.tok-attr  { color: var(--tok-attr); }
+.tok-fn    { color: var(--tok-fn); }
+.tok-type  { color: var(--tok-type); }
+.tok-num   { color: var(--tok-num); }
+.tok-op    { color: var(--tok-op); }
+.tok-punct { color: var(--tok-punct); }

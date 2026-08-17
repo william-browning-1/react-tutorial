@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="An interactive, self-guided workshop for learning React by doing." />
+    <title>React Learning Sandbox</title>
+    <script>
+      // Applies the saved theme before React mounts, so the page never flashes
+      // light-on-load for a user who chose dark. Kept in sync with
+      // src/context/ThemeContext.tsx — same storage key, same fallback.
+      (function () {
+        try {
+          var stored = localStorage.getItem('sandbox-theme');
+          var dark = stored
+            ? stored === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.classList.toggle('dark', dark);
+        } catch (e) {
+          /* private mode / storage disabled — fall through to the light default */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
